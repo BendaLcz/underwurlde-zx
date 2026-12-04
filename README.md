@@ -18,6 +18,10 @@ npm run preview
 npm test           # differential tests against the reference emulator traces
 ```
 
+## Releases
+
+The version lives only in `package.json` (and the lockfile header). The build stamps it into `dist/sw.js` as the offline cache name, so installed copies refresh on every release. **Bump it before each deploy** (1.0.0 is the first release; then 1.0.1, 1.0.2, ...): `npm version patch --no-git-tag-version`.
+
 ## Controls
 
 | Action | Keyboard | Touch |
