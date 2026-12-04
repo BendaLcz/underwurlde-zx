@@ -1,0 +1,10 @@
+import { boot, frame } from "./machine.mjs";
+const m = boot(); frame(m, 100); m.keys[4] = 0xfe; frame(m, 30); m.keys[4] = 0xff; frame(m, 60);
+const log = []; const step0 = m.step.bind(m); let t0 = m.t;
+m.step = () => { const pc = m.pc;
+  if (pc === 0x9219) log.push(`T${m.t - t0} disp ix=${m.ix.toString(16)} type=${m.mem[m.ix].toString(16)} h=${(m.mem[0x921a + 2 * m.mem[m.ix]] | m.mem[0x921b + 2 * m.mem[m.ix]] << 8).toString(16)} F=${m.mem[0x5c78]}`);
+  if (pc === 0x91e5) log.push("---- 91E5");
+  if (pc === 0x950c) log.push("---- 950C (small list)");
+  if (pc === 0x951d) log.push("---- 951D (frame pass)");
+  step0(); };
+frame(m, 6); console.log(log.join("\n"));

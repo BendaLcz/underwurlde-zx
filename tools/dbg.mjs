@@ -1,0 +1,10 @@
+import { readFileSync } from "node:fs";
+const s = JSON.parse(readFileSync("work/handler_player.json", "utf8"))[0];
+const ram = new Uint8Array(readFileSync("work/ram.bin"));
+const ap = (b64, mem) => { const d = Buffer.from(b64, "base64"); for (let i = 0; i < d.length; i += 3) mem[d[i] | d[i + 1] << 8] = d[i + 2]; };
+const b = ram.slice(), a = ram.slice(); ap(s.before, b); ap(s.after, a);
+const hx = (m, x, n) => [...m.subarray(x, x + n)].map((v) => v.toString(16).padStart(2, "0")).join(" ");
+console.log("obj before", hx(b, 0x8f1a, 16)); console.log("obj after ", hx(a, 0x8f1a, 16));
+console.log("attr before 5a60", hx(b, 0x5a60, 16)); console.log("attr after  5a60", hx(a, 0x5a60, 16));
+console.log("e", hx(b, 0x7000 + b[0x8f1e] * 32 + b[0x8f1c] * 2, 2), "keys", s.keys);
+console.log("vars after", hx(a, 0x8ee1, 8));
