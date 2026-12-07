@@ -17,7 +17,6 @@
     <div id="app">
       <header class="top-bar">
         <div class="brand">
-          <span class="zx-stripes" aria-hidden="true"></span>
           <span class="brand-title">UNDERWURLDE</span>
           <span class="brand-sub">ULTIMATE PLAY THE GAME · 1984 ZX SPECTRUM 48K</span>
         </div>
@@ -28,60 +27,35 @@
             <rect x="0" y="4" width="12" height="2" fill="#ffff00" />
             <rect x="0" y="8" width="12" height="2" fill="#ffffff" />
           </svg>
-          <span class="opt-key-label">MENU</span>
+          <span class="opt-key-label" data-gt>MENU</span>
         </span>
       </button>
       </header>
       <div id="options-panel" class="options-panel">
-        <div class="brand panel-brand">
-          <span class="zx-stripes" aria-hidden="true"></span>
-          <span class="brand-title">UNDERWURLDE</span>
-          <span class="brand-paused">PAUSED</span>
+        <div class="ceiling" aria-hidden="true"></div>
+        <div class="panel-head">
+          <span id="panel-logo"></span>
+          <span class="panel-paused" data-gt>PAUSED</span>
         </div>
         <div class="toolbar">
-        <button id="btn-mute" class="tool-btn active" type="button" title="Mute (K)">
-          <span class="tool-key-face">
-            <svg class="tool-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 4h2v4H1V4zm2-1h1v6H3V3zm1-1h2v8H4V2z"/><path class="icon-sound-waves" fill="#00ffff" d="M8 4h1v4H8V4zm2-2h1v2h-1V2zm0 6h1v2h-1V8zm1-4h1v4h-1V4z"/><path class="icon-sound-off" fill="#ff0000" d="M8 3h1v1H8V3zm3 0h1v1h-1V3zM9 4h2v2H9V4zM8 6h1v1H8V6zm3 0h1v1h-1V6z"/></svg>
-            <span id="btn-mute-label" class="btn-label">SOUND ON</span>
-          </span>
-        </button>
-        <button id="btn-crt" class="tool-btn" type="button" title="CRT effect (C)">
-          <span class="tool-key-face">
-            <svg class="tool-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 1h10v8H1V1zm1 1v6h8V2H2zm2 8h4v1H4v-1z"/><path class="icon-crt-lines" fill="#00ffff" d="M3 3h6v1H3V3zm0 2h6v1H3V5zm0 2h6v1H3V7z"/></svg>
-            <span id="btn-crt-label" class="btn-label">CRT OFF</span>
-          </span>
-        </button>
-        <button id="btn-pause" class="tool-btn" type="button" title="Pause (P)" hidden>
-          <span class="tool-key-face">
-            <svg class="tool-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path class="icon-pause-bars" fill="#00ffff" d="M2 2h3v8H2V2zm5 0h3v8H7V2z"/><path class="icon-pause-play" fill="#ffff00" d="M3 2h2v8H3V2zm2 1h2v6H5V3zm2 1h2v4H7V4zm2 1h1v2H9V5z"/></svg>
-            <span id="btn-pause-label" class="btn-label">PAUSE</span>
-          </span>
-        </button>
-        <button id="btn-map" class="tool-btn" type="button" title="Map (Tab)">
-          <span class="tool-key-face">
-            <svg class="tool-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 2h10v8H1V2zm1 1v2h3V3H2zm4 0v3h4V3H6zM2 6v3h3V6H2zm4 1v2h4V7H6z"/><path fill="#00ffff" d="M2 3h3v2H2V3zm4 3h4v1H6V6z"/></svg>
-            <span id="btn-map-label" class="btn-label">MAP</span>
-          </span>
-        </button>
-        <button id="btn-menu" class="tool-btn" type="button" title="Back to the game selection menu">
-          <span class="tool-key-face">
-            <svg class="tool-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#ffff00" d="M5 1h2v1h2v1h2v2H1V3h2V2h2V1z"/><path fill="currentColor" d="M2 5h8v6H7V8H5v3H2V5z"/></svg>
-            <span id="btn-menu-label" class="btn-label">EXIT TO MENU</span>
-          </span>
-        </button>
-        <button id="btn-full" class="tool-btn" type="button" title="Fullscreen">
-          <span class="tool-key-face">
-            <svg class="tool-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 1h4v2H3v2H1V1zm6 0h4v4H9V3H7V1zM1 7h2v2h2v2H1V7zm8 2V7h2v4H7V9h2z"/></svg>
-            <span id="btn-full-label" class="btn-label">FULLSCREEN OFF</span>
-          </span>
-        </button>
+        <button id="btn-pause" class="tool-btn" type="button" title="Pause (F1)"><svg class="tool-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path class="icon-pause-bars" fill="#00ffff" d="M2 2h3v8H2V2zm5 0h3v8H7V2z"/><path class="icon-pause-play" fill="#ffff00" d="M3 2h2v8H3V2zm2 1h2v6H5V3zm2 1h2v4H7V4zm2 1h1v2H9V5z"/></svg><span id="btn-pause-label" class="btn-label" data-gt>PAUSE</span></button>
+        <button id="btn-mute" class="tool-btn active" type="button" title="Sound (F2)"><svg class="tool-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 4h2v4H1V4zm2-1h1v6H3V3zm1-1h2v8H4V2z"/><path class="icon-sound-waves" fill="#00ffff" d="M8 4h1v4H8V4zm2-2h1v2h-1V2zm0 6h1v2h-1V8zm1-4h1v4h-1V4z"/><path class="icon-sound-off" fill="#ff0000" d="M8 3h1v1H8V3zm3 0h1v1h-1V3zM9 4h2v2H9V4zM8 6h1v1H8V6zm3 0h1v1h-1V6z"/></svg><span id="btn-mute-label" class="btn-label" data-gt>SOUND ON</span></button>
+        <button id="btn-crt" class="tool-btn" type="button" title="CRT effect (F3)"><svg class="tool-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 1h10v8H1V1zm1 1v6h8V2H2zm2 8h4v1H4v-1z"/><path class="icon-crt-lines" fill="#00ffff" d="M3 3h6v1H3V3zm0 2h6v1H3V5zm0 2h6v1H3V7z"/></svg><span id="btn-crt-label" class="btn-label" data-gt>CRT OFF</span></button>
+        <button id="btn-map" class="tool-btn" type="button" title="Map (Tab)"><svg class="tool-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 2h10v8H1V2zm1 1v2h3V3H2zm4 0v3h4V3H6zM2 6v3h3V6H2zm4 1v2h4V7H6z"/><path fill="#00ffff" d="M2 3h3v2H2V3zm4 3h4v1H6V6z"/></svg><span id="btn-map-label" class="btn-label" data-gt>MAP</span></button>
+        <div class="assist-wrap">
+          <button id="btn-assist" class="tool-btn" type="button" title="Assist mode: an easier game"><svg class="tool-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M4 1h4v3h3v4H8v3H4V8H1V4h3V1z"/></svg><span id="btn-assist-label" class="btn-label" data-gt>ASSIST MODE OFF</span></button>
+          <div id="assist-panel">
+            <span id="assist-heading">ASSIST MODE</span>
+            <button id="btn-assist-lives" class="tool-btn" type="button" title="Dying costs no life"><svg class="tool-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 2h3v1h2V2h3v1h1v3h-1v1H9v1H8v1H7v1H5V9H4V8H3V7H2V6H1V3h1V2z"/></svg><span id="btn-assist-lives-label" class="btn-label" data-gt>INFINITE LIVES OFF</span></button>
+            <button id="btn-assist-gems" class="tool-btn" type="button" title="Gem power never runs out, once a gem is picked up"><svg class="tool-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M3 2h6v1h1v1h1v1h-1v1H9v1H8v1H7v1H5V8H4V7H3V6H2V5H1V4h1V3h1V2z"/></svg><span id="btn-assist-gems-label" class="btn-label" data-gt>INFINITE GEMS OFF</span></button>
+            <button id="btn-assist-noEnemies" class="tool-btn" type="button" title="No creatures fly into the rooms (the guardians stay)"><svg class="tool-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 2h2v2H2V2zm6 0h2v2H8V2zM4 4h4v4H4V4zM2 8h2v2H2V8zm6 0h2v2H8V8z"/></svg><span id="btn-assist-noEnemies-label" class="btn-label" data-gt>NO ENEMIES OFF</span></button>
+          </div>
         </div>
-        <button id="btn-options-close" class="options-close" type="button">
-          <span class="close-key-face">
-            <svg class="tool-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#ffff00" d="M2 2h2v2H2V2zm6 0h2v2H8V2zM4 4h4v4H4V4zM2 8h2v2H2V8zm6 0h2v2H8V8z" /></svg>
-            <span class="btn-label">RESUME</span>
-          </span>
-        </button>
+        <button id="btn-full" class="tool-btn" type="button" title="Fullscreen"><svg class="tool-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 1h4v2H3v2H1V1zm6 0h4v4H9V3H7V1zM1 7h2v2h2v2H1V7zm8 2V7h2v4H7V9h2z"/></svg><span id="btn-full-label" class="btn-label" data-gt>FULLSCREEN</span></button>
+        <button id="btn-menu" class="tool-btn" type="button" title="Exit to the title screen"><svg class="tool-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="#ffff00" d="M5 1h2v1h2v1h2v2H1V3h2V2h2V1z"/><path fill="currentColor" d="M2 5h8v6H7V8H5v3H2V5z"/></svg><span id="btn-menu-label" class="btn-label" data-gt>EXIT TO MENU</span></button>
+        </div>
+        <button id="btn-options-close" class="options-close" type="button"><span class="btn-label" data-gt>RESUME</span></button>
+        <div class="floor" aria-hidden="true"></div>
       </div>
       <div id="stage">
         <canvas id="zx-canvas"></canvas>
@@ -89,27 +63,19 @@
         <div id="paused" hidden><canvas id="paused-text" class="game-text" aria-label="Paused"></canvas></div>
         <div id="intro-pill" hidden><canvas id="intro-text" class="game-text" aria-label="Press any key to continue"></canvas></div>
         <div id="map" hidden>
-          <div id="map-head"><span id="map-title">UNDERWURLDE MAP</span><button id="map-zoom-out" title="Zoom out (-)"><svg class="map-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 5h8v2H2V5z"/></svg></button><button id="map-zoom-in" title="Zoom in (+)"><svg class="map-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M5 2h2v3h3v2H7v3H5V7H2V5h3V2z"/></svg></button><button id="map-centre" title="Find me (0)"><svg class="map-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M5 1h2v2H5V1zM1 5h2v2H1V5zm8 0h2v2H9V5zM5 9h2v2H5V9zM3 3h6v1H3V3zm0 5h6v1H3V8zM3 4h1v4H3V4zm5 0h1v4H8V4z"/></svg></button><button id="map-close" title="Close map"><svg class="map-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 2h2v2H2V2zm6 0h2v2H8V2zM4 4h4v4H4V4zM2 8h2v2H2V8zm6 0h2v2H8V8z"/></svg></button></div>
+          <div id="map-head"><span id="map-title" data-gt>MAP</span><button id="map-zoom-out" title="Zoom out (-)"><svg class="map-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 5h8v2H2V5z"/></svg></button><button id="map-zoom-in" title="Zoom in (+)"><svg class="map-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M5 2h2v3h3v2H7v3H5V7H2V5h3V2z"/></svg></button><button id="map-centre" title="Find me (0)"><svg class="map-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M5 1h2v2H5V1zM1 5h2v2H1V5zm8 0h2v2H9V5zM5 9h2v2H5V9zM3 3h6v1H3V3zm0 5h6v1H3V8zM3 4h1v4H3V4zm5 0h1v4H8V4z"/></svg></button><button id="map-close" title="Close map"><svg class="map-icon" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 2h2v2H2V2zm6 0h2v2H8V2zM4 4h4v4H4V4zM2 8h2v2H2V8zm6 0h2v2H8V8z"/></svg></button></div>
           <div id="map-scroll"><canvas id="map-canvas"></canvas></div>
         </div>
       </div>
       <section id="touch" class="touch-controls" aria-label="Touch Controls">
         <div id="joystick" class="joystick">
           <svg class="joystick-gate" viewBox="0 0 64 64" shape-rendering="crispEdges" aria-hidden="true">
-            <rect x="31" y="14" width="2" height="5" class="gate-tick" />
-            <rect x="31" y="45" width="2" height="5" class="gate-tick" />
-            <rect x="14" y="31" width="5" height="2" class="gate-tick" />
-            <rect x="45" y="31" width="5" height="2" class="gate-tick" />
-            <rect x="13" y="13" width="3" height="3" class="gate-diag diag-ul" />
-            <rect x="48" y="13" width="3" height="3" class="gate-diag diag-ur" />
-            <rect x="13" y="48" width="3" height="3" class="gate-diag diag-dl" />
-            <rect x="48" y="48" width="3" height="3" class="gate-diag diag-dr" />
-            <path class="gate-arrow gate-up" d="M31 4h2v1h2v1h2v2H27V6h2V5h2V4z" />
-            <path class="gate-arrow gate-down" d="M27 56h10v2h-2v1h-2v1h-2v-1h-2v-1h-2v-2z" />
-            <path class="gate-arrow gate-left" d="M4 31h1v-2h1v-2h2v10H6v-2H5v-2H4v-2z" />
-            <path class="gate-arrow gate-right" d="M56 27h2v2h1v2h1v2h-1v2h-1v2h-2V27z" />
+            <path class="gate-arrow gate-up" d="M31 7h2v1h2v1h2v2H27V9h2V8h2z" />
+            <path class="gate-arrow gate-down" d="M27 53h10v2h-2v1h-2v1h-2v-1h-2v-1h-2z" />
+            <path class="gate-arrow gate-left" d="M7 31h1v-2h1v-2h2v10H9v-2H8v-2H7z" />
+            <path class="gate-arrow gate-right" d="M53 27h2v2h1v2h1v2h-1v2h-1v2h-2z" />
           </svg>
-          <div id="joystick-knob" class="joystick-knob"><span class="knob-glint" aria-hidden="true"></span></div>
+          <div id="joystick-knob" class="joystick-knob"></div>
         </div>
         <div class="key-cluster">
           <div class="small-keys">
@@ -118,6 +84,7 @@
                 <svg class="touch-key-icon" viewBox="0 0 13 13" shape-rendering="crispEdges" aria-hidden="true">
                   <path fill="#ffffff" d="M6 0h1v1h-1zM6 1h1v1h-1zM4 2h5v1h-5zM3 3h1v1h-1zM9 3h1v1h-1zM2 4h1v1h-1zM10 4h1v1h-1zM2 5h1v1h-1zM10 5h1v1h-1zM0 6h3v1h-3zM6 6h1v1h-1zM10 6h3v1h-3zM2 7h1v1h-1zM10 7h1v1h-1zM2 8h1v1h-1zM10 8h1v1h-1zM3 9h1v1h-1zM9 9h1v1h-1zM4 10h5v1h-5zM6 11h1v1h-1zM6 12h1v1h-1z" />
                 </svg>
+                <span class="key-label" data-gt>FIRE</span>
               </span>
             </button>
             <button id="touch-item" class="touch-key" type="button" data-row="127" data-bit="0" aria-label="Cycle weapon">
@@ -125,6 +92,7 @@
                 <svg class="touch-key-icon" viewBox="0 0 14 13" shape-rendering="crispEdges" aria-hidden="true">
                   <path fill="#ffffff" d="M5 0h4v1h-4zM4 1h2v1h-2zM8 1h2v1h-2zM4 2h2v1h-2zM8 2h2v1h-2zM2 3h10v1h-10zM1 4h12v1h-12zM1 5h12v1h-12zM1 6h4v1h-4zM9 6h4v1h-4zM0 7h1v1h-1zM6 7h2v1h-2zM13 7h1v1h-1zM0 8h5v1h-5zM9 8h5v1h-5zM0 9h14v1h-14zM0 10h14v1h-14zM1 11h12v1h-12zM2 12h10v1h-10z" />
                 </svg>
+                <span class="key-label" data-gt>ITEM</span>
               </span>
             </button>
           </div>
@@ -137,6 +105,7 @@
                 <svg class="fire-icon-svg icon-letgo" viewBox="0 0 13 11" shape-rendering="crispEdges">
                   <path fill="#ffff00" d="M4 0h5v1H4zM5 2h3v1H5zM5 3h3v1H5zM5 4h3v1H5zM1 5h11v1H1zM2 6h9v1H2zM3 7h7v1H3zM4 8h5v1H4zM5 9h3v1H5zM6 10h1v1H6z" />
                 </svg>
+                <span id="touch-jump-label" class="key-label" data-gt>JUMP</span>
               </span>
             </button>
           </div>
@@ -158,10 +127,10 @@
         </div>
       </div>
       <footer class="help-bar">
-        <span><strong>Menu:</strong> <code>Arrows</code> Select · <code>Enter</code> Start</span>
+        <span><strong>Start:</strong> <code>Space</code> / <code>Enter</code> or click</span>
         <span><strong>Move:</strong> <code>Arrows</code> or <code>W</code><code>A</code><code>S</code><code>D</code></span>
         <span><strong>Fire:</strong> <code>J</code> / <code>E</code> / <code>Ctrl</code> · <strong>Item:</strong> <code>Space</code> · <strong>Let go:</strong> <code>Z</code> / <code>X</code> / <code>Shift</code></span>
-        <span><strong>Shortcuts:</strong> <code>P</code> Pause · <code>Tab</code> Map · <code>K</code> Sound · <code>C</code> CRT · <code>Esc</code> Menu</span>
+        <span><strong>Shortcuts:</strong> <code>F1</code> / <code>P</code> / <code>Esc</code> Pause · <code>F2</code> Sound · <code>F3</code> CRT · <code>Tab</code> Map</span>
       </footer>
     </div>
     <script type="module" src="/src/main.ts"></script>

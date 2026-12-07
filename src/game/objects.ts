@@ -1,3 +1,4 @@
+import { assist } from "./assist.ts";
 import { Memory, attrAddr } from "./memory.ts";
 import { OBJ, eraseObject, noteNewSprite, recolourObject, redrawObject, saveOldState, xorSprite } from "./sprites.ts";
 import { type Hardware, PLAYER, Regs, V_CYCLE, V_FRAMES, cellOf, collideSurfaces, rbx, wbx } from "./player.ts";
@@ -544,10 +545,12 @@ export function dying(m: Memory, hw: Hardware, _regs: Regs, ix: number): void {
   const n = (o.r(0x0a) - 1) & 0xff;
   o.w(0x0a, n);
   if (n !== 0) return redrawObject(m, ix);
-  const lives = (m.b[V_LIVES] - 1) & 0xff;
-  if (lives & 0x80) throw new GameOver();
-  m.b[V_LIVES] = daa(lives, true, (m.b[V_LIVES] & 15) === 0, false).a;
-  printLivesNumber(m);
+  if (!assist.lives) {
+    const lives = (m.b[V_LIVES] - 1) & 0xff;
+    if (lives & 0x80) throw new GameOver();
+    m.b[V_LIVES] = daa(lives, true, (m.b[V_LIVES] & 15) === 0, false).a;
+    printLivesNumber(m);
+  }
   for (let i = 0; i < 4; i++) m.b[0x8edb + i] = m.b[0x8f1b + i];
   resetObjects(m);
   for (let i = 0; i < 4; i++) m.b[0x8f1b + i] = m.b[0x8edb + i];
@@ -577,6 +580,7 @@ function spawnDrop(m: Memory, ix: number): void {
 
 /** $AFDA: creatures enter the room from outside every eighth pass. */
 function spawnCreature(m: Memory): void {
+  if (assist.noEnemies) return;
   if (((m.b[V_CYCLE] + m.b[V_FRAMES]) & 7) !== 0) return;
   let slot = 0x8fda;
   let i = 0;

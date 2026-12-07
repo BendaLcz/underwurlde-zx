@@ -16,6 +16,7 @@ import {
   rbx,
 } from "./player.ts";
 import { HANDLER_TABLE } from "./handlers.ts";
+import { assist } from "./assist.ts";
 import { GameOver, perPassSpawners } from "./objects.ts";
 import {
   Ending,
@@ -326,8 +327,10 @@ export class Game {
       let a = m.b[V_GEMS] - 1; // DEC A; DAA
       if ((a & 0x0f) === 0x0f) a -= 6;
       a &= 0xff;
-      m.b[V_GEMS] = a;
-      printGems(m);
+      if (!assist.gems) {
+        m.b[V_GEMS] = a;
+        printGems(m);
+      }
       if (a === 0) m.b[PLAYER + 5] = 0x47;
     }
     this.readExtraKeys();

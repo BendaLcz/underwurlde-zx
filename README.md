@@ -32,17 +32,22 @@ The version lives only in `package.json` (and the lockfile header). The build st
 | Fire weapon | J, E or Ctrl | AUTO FIRE key (tap on, tap off) |
 | Let go of a rope | Z, X or Shift | the JUMP key becomes LET GO on the rope |
 | Cycle carried weapon | Space | ITEM |
-| Title menu | Click, or ↑/↓ and Enter (0 starts at once) | Tap START GAME / OPTIONS (/ QUIT in the installed app) |
-| Menu (sound, CRT, map, fullscreen, exit) | Esc, or the MENU key in the top bar | MENU key, top right |
-| Pause / mute / map / CRT | P / K / Tab / C | in the menu |
+| Title screen | Space, Enter, 0 or a click on the prompt starts | Tap START GAME / OPTIONS (/ QUIT in the installed app) |
+| Sound, CRT, fullscreen; pause, map, exit (in a game) | Buttons in the top bar | MENU key, top right |
+| Assist mode (outside a game) | ASSIST MODE button in the top bar | OPTIONS on the title screen |
+| Pause / sound / CRT / map | F1 (or P, Esc) / F2 / F3 / Tab | in the menu |
 
 The game pauses when the window loses focus.
+
+**Assist mode** switches on the well-known pokes: infinite lives, infinite gem power (once a gem is picked up) and no
+enemies (no creatures fly into the rooms; the guardians stay). The settings are remembered.
 
 ## Layout
 
 - `src/game/` — the port. `game.ts` is the object scheduler (the loop at `$9207`) and the title / play / ending /
   game over states; the rest are the behaviour handlers: `player*.ts`, `rope.ts`, `grab.ts`, `monsters.ts`,
   `objects.ts`, `guardians.ts`, room drawing in `world.ts` / `room.ts`, `title.ts`, `sound.ts`.
+- `src/uiArt.ts` — the shell's lettering and the castle / cave strips, taken from the game's font and room renderer.
 - `src/zx/` — the screen renderer (256×192 bitmap plus attributes) and the beeper.
 - `src/main.ts` — keyboard, touch buttons, pause / mute, service worker registration.
 - `tools/` — analysis scripts (Node): a Z80 emulator, `.tap` reader, disassembler and listing generator, and the

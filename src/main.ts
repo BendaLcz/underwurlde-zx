@@ -1,10 +1,12 @@
 import { ZXScreen } from "./zx/zxScreen.ts";
 import { Game } from "./game/game.ts";
+import { assist } from "./game/assist.ts";
 import { ZXBeeper } from "./zx/beeper.ts";
 import { createMapView } from "./mapView.ts";
 import { createTitleMenu } from "./titleMenu.ts";
 import { FONT } from "./game/world.ts";
 import { roomStateAddr } from "./game/world.ts";
+import { installStrips, setGameText, setLogo } from "./uiArt.ts";
 import "./style.css";
 
 const byId = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
@@ -16,7 +18,7 @@ const muteBtn = byId<HTMLButtonElement>("btn-mute");
 const screen = new ZXScreen(canvas);
 const crtOverlay = byId<HTMLDivElement>("crt");
 const crtBtn = byId<HTMLButtonElement>("btn-crt");
-const setLabel = (id: string, text: string): void => { byId(id).textContent = text; };
+const setLabel = (id: string, text: string): void => setGameText(byId(id), game.m.b, text);
 const mapPanel = byId<HTMLDivElement>("map");
 const mapCanvas = byId<HTMLCanvasElement>("map-canvas");
 const beeper = new ZXBeeper();
@@ -161,6 +163,15 @@ const toggleMute = (): void => {
 };
 
 const onKey = (e: KeyboardEvent, down: boolean): void => {
+  // the shortcuts work on every screen; the browser's own use of these keys is suppressed
+  if (e.key === "F1" || e.key === "F2" || e.key === "F3") {
+    e.preventDefault();
+    if (!down || e.repeat) return;
+    if (e.key === "F2") toggleMute();
+    else if (e.key === "F3") setCrt(!crt);
+    else if (game.phase === "play" && !document.body.classList.contains("options-open")) setPaused(!paused);
+    return;
+  }
   if (game.phase === "loading") {
     if (down && !["Shift", "Control", "Alt", "Meta"].includes(e.key)) game.dismissIntro();
     return;
@@ -184,12 +195,12 @@ const onKey = (e: KeyboardEvent, down: boolean): void => {
   }
   if (down && !e.repeat && e.key === "Escape") {
     if (mapOpen) return setMap(false);
-    if (game.phase === "play") return setOptionsOpen(!document.body.classList.contains("options-open"));
+    if (assistOpen()) return setAssistOpen(false);
+    if (game.phase !== "play") return;
+    return coarse.matches ? setOptionsOpen(!document.body.classList.contains("options-open")) : setPaused(!paused);
     return;
   }
   if (down && !e.repeat && lower === "p" && game.phase === "play" && !document.body.classList.contains("options-open")) return setPaused(!paused);
-  if (down && !e.repeat && lower === "k") return toggleMute();
-  if (down && !e.repeat && lower === "c") return setCrt(!crt);
   const k = KEYS[e.key] ?? KEYS[lower];
   if (!k) return;
   e.preventDefault();
@@ -199,6 +210,18 @@ window.addEventListener("keydown", (e) => onKey(e, true));
 window.addEventListener("keyup", (e) => onKey(e, false));
 const coarse = window.matchMedia("(pointer: coarse)");
 const portrait = window.matchMedia("(pointer: coarse) and (orientation: portrait)");
+// One set of buttons: in the top bar on desktop, in the pause window on touch devices.
+const toolbar = document.querySelector<HTMLElement>(".toolbar")!;
+const placeToolbar = (): void => {
+  if (coarse.matches) byId("options-panel").insertBefore(toolbar, byId("btn-options-close"));
+  else {
+    setOptionsOpen(false);
+    document.querySelector(".top-bar")!.appendChild(toolbar);
+  }
+};
+coarse.addEventListener("change", placeToolbar);
+// a click must not leave the focus on a button, where Space (the game's item key) would press it again
+toolbar.addEventListener("mousedown", (ev) => ev.preventDefault());
 // On a phone, leaving the app (or the screen turning off) opens the options panel, which pauses the game.
 window.addEventListener("blur", () => {
   if (game.phase !== "play") return;
@@ -271,7 +294,6 @@ forceLandscapeBtn.addEventListener("click", () => {
 });
 document.addEventListener("fullscreenchange", () => {
   fsBtn.classList.toggle("active", Boolean(document.fullscreenElement));
-  setLabel("btn-full-label", document.fullscreenElement ? "FULLSCREEN ON" : "FULLSCREEN OFF");
 });
 // In fullscreen, Chrome/Edge let the page capture keys such as Ctrl+W (fire + jump) instead of closing the tab.
 document.addEventListener("fullscreenchange", () => {
@@ -286,6 +308,14 @@ const unlock = (): void => beeper.unlock();
 window.addEventListener("keydown", unlock);
 window.addEventListener("pointerdown", unlock);
 window.addEventListener("pointerdown", () => game.dismissIntro());
+
+function assistOpen(): boolean {
+  return document.body.classList.contains("assist-open");
+}
+function setAssistOpen(open: boolean): void {
+  document.body.classList.toggle("assist-open", open);
+  byId("btn-assist").setAttribute("aria-expanded", String(open));
+}
 
 // ---- Options panel (phones): the toolbar and map live behind a MENU key; opening it pauses the game ----
 function setOptionsOpen(open: boolean): void {
@@ -325,19 +355,20 @@ const disarmExit = (): void => {
   clearTimeout(exitArmed);
   exitArmed = undefined;
   byId("btn-menu").classList.remove("armed");
-  byId("btn-menu-label").textContent = "EXIT TO MENU";
+  setLabel("btn-menu-label", "EXIT TO MENU");
 };
 byId("btn-menu").addEventListener("click", () => {
   byId("btn-menu").blur();
   if (coarse.matches && document.body.classList.contains("options-open") && exitArmed === undefined) {
     byId("btn-menu").classList.add("armed");
-    byId("btn-menu-label").textContent = "TAP AGAIN TO CONFIRM";
+    setLabel("btn-menu-label", "TAP AGAIN TO CONFIRM");
     exitArmed = window.setTimeout(disarmExit, 3000);
     return;
   }
   disarmExit();
   setOptionsOpen(false);
   setMap(false);
+  setPaused(false);
   clearTouch();
   setAutoFire(false);
   game.returnToMenu();
@@ -510,7 +541,6 @@ for (const b of document.querySelectorAll<HTMLButtonElement>("button[data-row]")
   for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) b.addEventListener(t, up);
 }
 
-setCrt(crt);
 const game = new Game(
   {
     keyboard: (sel) => {
@@ -523,8 +553,41 @@ const game = new Game(
   true,
 );
 
+// The shell's lettering and artwork come from the game, so they are filled in once it exists.
+installStrips();
+setLogo(byId("panel-logo"));
+for (const el of document.querySelectorAll<HTMLElement>("[data-gt]")) setGameText(el, game.m.b, el.textContent ?? "");
+setCrt(crt);
+placeToolbar();
+
+// ---- ASSIST MODE: switches for an easier game, remembered; outside a game only. A drop-down panel on desktop, a page of
+// the title menu's OPTIONS on touch devices ----
+const ASSIST_KEYS = [["lives", "INFINITE LIVES"], ["gems", "INFINITE GEMS"], ["noEnemies", "NO ENEMIES"]] as const;
+type AssistKey = keyof typeof assist;
+function setAssist(k: AssistKey, on: boolean): void {
+  assist[k] = on;
+  localStorage.setItem("underwurlde-assist-" + k, on ? "1" : "0");
+  byId("btn-assist-" + k).classList.toggle("active", on);
+  setLabel("btn-assist-" + k + "-label", ASSIST_KEYS.find(([key]) => key === k)![1] + (on ? " ON" : " OFF"));
+  const any = ASSIST_KEYS.some(([key]) => assist[key]);
+  byId("btn-assist").classList.toggle("active", any);
+  setLabel("btn-assist-label", any ? "ASSIST MODE ON" : "ASSIST MODE OFF");
+}
+for (const [k] of ASSIST_KEYS) {
+  setAssist(k, localStorage.getItem("underwurlde-assist-" + k) === "1");
+  byId("btn-assist-" + k).addEventListener("click", () => setAssist(k, !assist[k]));
+}
+byId("btn-assist").addEventListener("click", () => setAssistOpen(!assistOpen()));
+// the panel also goes with a click elsewhere (and with Escape, see the key handler)
+window.addEventListener("pointerdown", (ev) => {
+  if (assistOpen() && !(ev.target instanceof Element && ev.target.closest(".assist-wrap"))) setAssistOpen(false);
+});
+
 // The selection menu is drawn on the Spectrum screen and operated by tapping, clicking or the keyboard (START GAME / OPTIONS / QUIT).
 const titleMenu = createTitleMenu(game, {
+      desktop: () => !coarse.matches,
+      assist: (k) => assist[k],
+      toggleAssist: (k) => setAssist(k, !assist[k]),
       standalone: isInstalledApp,
       soundOn: () => !beeper.isMuted(),
       toggleSound: toggleMute,
@@ -559,6 +622,10 @@ function loop(now: number): void {
     if (pendingReleases[i].due()) pendingReleases.splice(i, 1)[0].fn();
   }
   document.body.classList.toggle("play-phase", game.phase === "play");
+  if (game.phase === "play" && assistOpen()) setAssistOpen(false);
+  // the shell takes the colours of the part of the world the player is in: the caves are map rows 16 and below
+  const depth = game.playerRoom[1];
+  document.body.classList.toggle("cave", game.phase === "play" && depth >= 16 && depth !== 0xff);
   touchControls.classList.toggle("pads-hidden", game.phase !== "play" || paused || mapOpen);
   const onRope = game.onRope;
   if (stickPointers.size > 0) setStickDirection(stickRaw); // re-apply: stick-up depends on being on the rope
@@ -570,6 +637,7 @@ function loop(now: number): void {
     jumpBtn.dataset.row = onRope ? "254" : "251";
     jumpBtn.dataset.bit = onRope ? "0" : "3";
     jumpBtn.classList.toggle("letgo-mode", onRope);
+    setLabel("touch-jump-label", onRope ? "LET GO" : "JUMP");
     jumpBtn.setAttribute("aria-label", onRope ? "Let go of the rope" : "Jump");
   }
   introPill.hidden = game.phase !== "loading";

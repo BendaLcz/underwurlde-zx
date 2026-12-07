@@ -6,7 +6,7 @@
   font-display: block;
 }
 :root {
-  --bg-dark: #0b0c10;
+  --bg-dark: #08080a;
   --text-main: #e8eaf0;
   --zx-red: #ff0000;
   --zx-yellow: #ffff00;
@@ -14,14 +14,22 @@
   --zx-cyan: #00ffff;
   --zx-cyan-dim: #00d7d7;
   --zx-white-dim: #d7d7d7;
-  --zx-rubber: #4d5866;
-  --zx-rubber-hi: #6d7b8c;
-  --zx-rubber-lo: #282f38;
+  /* a pixel frame with notched corners: --step is the size of one step (and the frame's thickness) */
+  --step: 3px;
+}
+/* The two looks of the shell: the castle (and the title) is red and magenta, the caves yellow and white */
+body {
+  --frame: #d70000; --frame-dim: #610000; --hot: #b800b8; --glow: #ffffff; --held: #d70000; --dead: #550000; --latch: #4a0000;
+  --ceiling: var(--castle-ceiling); --floor: var(--castle-floor);
+}
+body.cave {
+  --frame: #d7d700; --frame-dim: #616100; --hot: #ffffff; --glow: #ffff00; --held: #8a8a00; --dead: #555500; --latch: #6e6e00;
+  --ceiling: var(--cave-ceiling); --floor: var(--cave-floor);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body {
   margin: 0; height: 100%; overflow: hidden; touch-action: none; user-select: none;
-  background: radial-gradient(circle at 50% 35%, #171a24 0%, var(--bg-dark) 75%);
+  background: var(--bg-dark);
   color: var(--text-main);
   font-family: "ZX Spectrum 48K", ui-monospace, "Cascadia Mono", Consolas, monospace;
   font-synthesis: none; -webkit-font-smoothing: none;
@@ -32,52 +40,45 @@ html, body {
   padding: calc(10px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
 }
 
+/* Lettering in the game's font (uiArt.ts); --gk is its size */
+.gt { display: block; flex: none; width: calc(var(--w) * var(--gk, 1) * 1px); height: calc(8px * var(--gk, 1)); margin: 0 auto; }
+.logo { display: block; width: 205px; height: auto; margin: 0 auto; color: var(--zx-yellow); }
+.ceiling { flex: none; height: 32px; background: var(--ceiling) center / 256px 32px repeat-x; image-rendering: pixelated; }
+.floor { flex: none; height: 16px; background: var(--floor) center / 256px 16px repeat-x; image-rendering: pixelated; }
+.notched, .zx-key-face, .touch-key-face, .fire-cap, .joystick::after, #map-head button, .top-bar .tool-btn {
+  clip-path: polygon(
+    calc(var(--step) * 2) 0, calc(100% - var(--step) * 2) 0, calc(100% - var(--step) * 2) var(--step), calc(100% - var(--step)) var(--step),
+    calc(100% - var(--step)) calc(var(--step) * 2), 100% calc(var(--step) * 2), 100% calc(100% - var(--step) * 2),
+    calc(100% - var(--step)) calc(100% - var(--step) * 2), calc(100% - var(--step)) calc(100% - var(--step)),
+    calc(100% - var(--step) * 2) calc(100% - var(--step)), calc(100% - var(--step) * 2) 100%, calc(var(--step) * 2) 100%,
+    calc(var(--step) * 2) calc(100% - var(--step)), var(--step) calc(100% - var(--step)), var(--step) calc(100% - var(--step) * 2),
+    0 calc(100% - var(--step) * 2), 0 calc(var(--step) * 2), var(--step) calc(var(--step) * 2), var(--step) var(--step),
+    calc(var(--step) * 2) var(--step));
+}
+
+/* The frame of the keys: a border with its outer corner steps clipped off, and one pixel inside each corner that joins
+   the sides. Border and corner pixels are always the colour --edge. */
+.zx-key-face, .touch-key-face, .fire-cap, .joystick::after, #map-head button, .top-bar .tool-btn {
+  --edge: var(--frame); --corner: linear-gradient(var(--edge), var(--edge));
+  border: var(--step) solid var(--edge); background-color: #000; background-repeat: no-repeat; background-size: var(--step) var(--step);
+  background-image: var(--corner), var(--corner), var(--corner), var(--corner);
+  background-position: top left, top right, bottom left, bottom right;
+}
+
 /* Top bar */
 .top-bar {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 8px 12px; line-height: 1; background: #050608; border: 2px solid var(--zx-rubber);
-  box-shadow: inset 0 0 0 2px #000, 4px 4px 0 rgba(0, 0, 0, .85);
+  min-height: 52px; padding: 6px 8px 6px 14px; line-height: 1; background: #000; border: 3px solid #fff;
 }
-.brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.zx-stripes {
-  display: inline-block; width: 24px; height: 16px;
-  background: linear-gradient(125deg, transparent 0 12%, var(--zx-red) 12% 30%, var(--zx-yellow) 30% 48%, var(--zx-green) 48% 66%, var(--zx-cyan) 66% 84%, transparent 84% 100%);
-}
-.brand-title { color: var(--zx-yellow); text-shadow: 1px 1px 0 #000; font-size: .75rem; }
+.brand { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.brand-title { color: var(--zx-yellow); font-size: .75rem; }
 .brand-sub { font-size: .5625rem; color: var(--zx-white-dim); }
-.brand-paused { display: none; }
-.toolbar { display: flex; flex-wrap: wrap; gap: 7px; }
-
-/* Rubber chiclet keys */
-.tool-btn {
-  padding: 2px; background: #0a0c10; color: #fff; border: 2px solid #262c36; border-radius: 5px;
-  font: inherit; font-size: .625rem; cursor: pointer;
-}
-.tool-key-face {
-  display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 100%;
-  padding: 6px 10px; line-height: 1; border-radius: 3px; background: var(--zx-rubber);
-  border-top: 1px solid var(--zx-rubber-hi); box-shadow: inset 0 -3px 0 var(--zx-rubber-lo);
-  text-shadow: 1px 1px 0 #000; pointer-events: none;
-}
-.tool-btn:hover .tool-key-face { background: #586575; }
-.tool-btn:active .tool-key-face { transform: translateY(2px); box-shadow: inset 0 -1px 0 var(--zx-rubber-lo); }
-.tool-btn.active { border-color: var(--zx-cyan-dim); }
-.tool-btn.active .btn-label { color: var(--zx-yellow); }
-.tool-icon { width: 13px; height: 13px; flex-shrink: 0; }
-.icon-sound-off { display: none; }
-.tool-btn.muted .icon-sound-waves { display: none; }
-.tool-btn.muted .icon-sound-off { display: block; }
-.icon-crt-lines { opacity: .35; }
-.tool-btn.active .icon-crt-lines { opacity: 1; }
-.icon-pause-play { display: none; }
-.tool-btn.active .icon-pause-bars { display: none; }
-.tool-btn.active .icon-pause-play { display: block; }
 
 /* Stage */
 #stage { container-type: size; position: relative; flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; }
 #zx-canvas {
   width: min(100cqw, 125cqh); height: auto; aspect-ratio: 320 / 256; image-rendering: pixelated; image-rendering: crisp-edges;
-  background: #000; border: 3px solid #262a36; border-radius: 10px; box-shadow: 0 18px 50px rgba(0, 0, 0, .75);
+  background: #000; border: 3px solid #fff; border-radius: 10px; box-shadow: 0 18px 50px rgba(0, 0, 0, .75);
 }
 #zx-canvas.crt { filter: contrast(1.08) saturate(1.2) brightness(1.12) blur(.35px); border-radius: 10px; image-rendering: auto; }
 #crt {
@@ -98,129 +99,159 @@ html, body {
 .game-text { display: block; image-rendering: pixelated; }
 .game-text.crt { filter: contrast(1.08) saturate(1.2) brightness(1.12) blur(.35px); image-rendering: auto; }
 
-/* Map: ULA-style window */
-#map { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; gap: 8px; padding: 10px; background: rgba(0,0,0,.94); border: 2px solid var(--zx-cyan-dim); box-shadow: inset 0 0 0 2px #000; }
-#map-head { display: flex; align-items: center; gap: 8px; padding: 5px 6px; background: #0000d7; border: 1px solid var(--zx-cyan); font-size: .625rem; color: #fff; }
-#map-title { margin-right: auto; }
-.badge { background: var(--zx-yellow); color: #000; padding: 2px 5px; font-size: .625rem; }
-#map-head button { background: #b80000; color: #fff; border: 1px solid #ff5555; border-radius: 3px; font: inherit; font-size: .625rem; height: 24px; min-width: 28px; cursor: pointer; }
-#map-scroll { flex: 1; min-height: 0; position: relative; overflow: hidden; border: 2px solid var(--zx-rubber); background: #000; }
+/* Map window */
+#map { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; gap: 8px; padding: 8px; background: #000; border: 3px solid var(--frame); }
+#map-head { --step: 2px; display: flex; align-items: center; gap: 8px; }
+#map-title { --gk: 1.5; margin: 0 auto 0 4px; color: var(--zx-yellow); }
+@media not all and (pointer: coarse) { #map-title { --gk: 2; } }
+#map-head button { display: flex; align-items: center; justify-content: center; height: 30px; min-width: 36px; padding: 0; color: #fff; cursor: pointer; }
+#map-head button:active { --edge: var(--hot); color: var(--glow); }
+#map-scroll { flex: 1; min-height: 0; position: relative; overflow: hidden; border: 2px solid var(--frame-dim); background: #000; }
 #map-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
-.map-icon { width: 14px; height: 14px; display: block; margin: 0 auto; }
+.map-icon { width: 14px; height: 14px; display: block; }
 
 /* Help bar */
 .help-bar {
-  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; padding: 7px 12px;
-  background: #050608; border: 2px solid #262c36; font-size: .5625rem; color: var(--zx-white-dim);
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; padding: 7px 12px; line-height: 1.5;
+  background: #000; border: 2px solid #fff; font-size: .5625rem; color: var(--zx-white-dim);
 }
 .help-bar strong { font-weight: 400; color: var(--zx-cyan); }
-.help-bar { line-height: 1.5; }
-.help-bar code { font-family: inherit; background: #181c24; border: 1px solid #363f4e; color: var(--zx-yellow); padding: 2px 4px; margin-right: 2px; }
+.help-bar code { font-family: inherit; background: #000; border: 1px solid #555; color: var(--zx-yellow); padding: 2px 4px; margin-right: 2px; }
 
 /* Title menu keys (touch only, see below) */
 
 /* Touch UI: hidden on desktop */
 .touch-controls, .rotate-overlay { display: none; }
 
-/* Touch controls: a flat Spectrum look. Square, hard 2px borders, solid black, pure palette colours; a pressed key
-   changes its paper colour like an attribute change instead of sinking. */
+/* Touch controls: a notched pixel frame on black in the colour of the area; a pressed control's frame lights up */
 .joystick, .fire-btn, .touch-key { touch-action: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 .joystick {
   position: relative; width: var(--stick-size, var(--pad-size)); height: var(--stick-size, var(--pad-size));
-  background: #000; border: 2px solid #d7d7d7; pointer-events: auto;
+  background: #000; pointer-events: auto;
 }
 .joystick::before { content: ""; position: absolute; inset: -18%; }
-.joystick.stick-active { border-color: var(--zx-cyan); }
+.joystick::after { content: ""; position: absolute; inset: 0; background-color: transparent; pointer-events: none; }
+.joystick.stick-active::after { --edge: var(--hot); }
 .joystick-gate { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.gate-tick, .gate-diag { fill: #3c3c3c; }
-.gate-arrow { fill: #d7d7d7; }
-.joystick.dir-up .gate-up, .joystick.dir-down .gate-down, .joystick.dir-left .gate-left, .joystick.dir-right .gate-right { fill: var(--zx-yellow); }
-.joystick.dir-up.dir-left .diag-ul, .joystick.dir-up.dir-right .diag-ur, .joystick.dir-down.dir-left .diag-dl, .joystick.dir-down.dir-right .diag-dr { fill: var(--zx-cyan); }
-.joystick.no-up .gate-up, .joystick.no-up .gate-down { fill: #3c3c3c; }
+.gate-arrow { fill: var(--frame); }
+.joystick.stick-active .gate-arrow { fill: var(--held); }
+.joystick.no-up .gate-up, .joystick.no-up .gate-down { fill: var(--dead); }
+.joystick.dir-up .gate-up, .joystick.dir-down .gate-down, .joystick.dir-left .gate-left, .joystick.dir-right .gate-right { fill: var(--glow); }
 .joystick-knob {
-  position: absolute; left: 50%; top: 50%; width: 42%; height: 42%; margin: -21% 0 0 -21%;
-  background: #d7d7d7; border: 2px solid #fff; pointer-events: none; will-change: transform;
+  position: absolute; left: 50%; top: 50%; width: 34%; height: 34%; margin: -17% 0 0 -17%;
+  background: #d7d7d7; border: 3px solid #fff; pointer-events: none; will-change: transform;
 }
-.joystick.stick-active .joystick-knob { background: #00d7d7; border-color: var(--zx-cyan); }
-.knob-glint { display: none; }
+.joystick.stick-active .joystick-knob { background: var(--glow); border-color: var(--glow); }
 
 .key-cluster { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
 .small-keys { display: flex; gap: 8px; }
 .big-keys { display: flex; align-items: flex-end; gap: 10px; }
-.touch-key, .fire-btn {
-  --ink: #d7d7d7;
-  padding: 3px; background: #000; border: 2px solid var(--ink); color: #fff; font: inherit; pointer-events: auto;
-}
+.touch-key, .fire-btn { padding: 0; background: none; border: 0; color: #fff; font: inherit; pointer-events: auto; }
 /* the two small keys together are exactly as wide as the JUMP key below them */
-.touch-key { width: calc((var(--jump-size) - 8px) / 2); height: calc(var(--jump-size) * .36); }
+.touch-key { width: calc((var(--jump-size) - 8px) / 2); height: calc(var(--jump-size) * .42); }
 .fire-btn { width: var(--jump-size); height: var(--jump-size); }
-.fire-key { --ink: #ff0000; position: relative; }
-.jump-btn { --ink: #ffffff; }
-.jump-btn.letgo-mode { --ink: #ffff00; }
-.touch-key-face, .fire-cap { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; pointer-events: none; background: #000; }
-.touch-key-face { flex-direction: column; }
-.fire-cap { flex-direction: column; }
-.touch-key-icon { height: 68%; width: auto; max-width: 80%; image-rendering: pixelated; }
-.fire-icon-svg { width: auto; height: 50%; image-rendering: pixelated; }
+.touch-key-face, .fire-cap {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; height: 100%;
+  pointer-events: none;
+}
+.touch-key-icon { height: 38%; width: auto; max-width: 80%; image-rendering: pixelated; }
+.fire-icon-svg { width: auto; height: 36%; image-rendering: pixelated; }
+.fire-cap .key-label { --gk: 1.5; margin-top: 6px; }
 /* idle controls sit back so the picture stays the star; they light up while used (auto fire stays lit as a state) */
-.joystick, .touch-key, .fire-btn { opacity: .5; }
+.joystick, .touch-key, .fire-btn { opacity: .65; }
 .joystick.stick-active, .touch-key.on, .fire-key.latched, .jump-btn.on { opacity: 1; }
-/* pressed: the border lights up cyan, like the joystick's */
-#touch-item.on, .touch-key.on, .jump-btn.on { --ink: #00ffff; }
-/* auto fire on: red paper */
-.fire-key.latched .touch-key-face { background: #d70000; }
+.touch-key.on .touch-key-face, .jump-btn.on .fire-cap { --edge: var(--hot); }
+.touch-key.on .key-label, .jump-btn.on .key-label, .jump-btn.letgo-mode .key-label, .fire-key.latched .key-label { color: var(--glow); }
+.touch-key.on path, .jump-btn.on path, .jump-btn.letgo-mode path, .fire-key.latched path { fill: var(--glow); }
+/* auto fire on: filled */
+.fire-key.latched .touch-key-face { --edge: var(--frame); background-color: var(--latch); }
 .jump-btn .icon-letgo { display: none; }
 .jump-btn.letgo-mode .icon-jump { display: none; }
 .jump-btn.letgo-mode .icon-letgo { display: block; }
 
 /* MENU key: in the top bar on desktop (floating on phones, see below), visible only during a run */
-.options-btn {
-  padding: 2px; background: #0a0c10; color: #fff; border: 2px solid #262c36; border-radius: 5px; font: inherit; cursor: pointer;
-  visibility: hidden;
-}
+.options-btn { width: 74px; height: 40px; padding: 0; background: none; color: #fff; border: 0; font: inherit; cursor: pointer; visibility: hidden; }
 body.play-phase .options-btn { visibility: visible; }
 body.options-open .options-btn, body.map-open .options-btn { visibility: hidden; }
 .zx-key-face {
-  display: flex; align-items: center; gap: 6px; padding: 6px 10px; line-height: 1; border-radius: 3px; background: var(--zx-rubber);
-  border-top: 1px solid var(--zx-rubber-hi); box-shadow: inset 0 -3px 0 var(--zx-rubber-lo); text-shadow: 1px 1px 0 #000; pointer-events: none;
+  display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 100%;
+  pointer-events: none;
 }
-.options-btn:hover .zx-key-face { background: #586575; }
-.options-btn:active .zx-key-face { transform: translateY(2px); box-shadow: inset 0 -1px 0 var(--zx-rubber-lo); }
+.options-btn:hover .zx-key-face, .options-btn:active .zx-key-face, .options-btn.pressed .zx-key-face { --edge: var(--hot); }
 .opt-bars-svg { width: 14px; height: 11px; }
-.opt-key-label { font-size: .625rem; line-height: 1; }
 
-/* Options panel (all devices): a ZX modal window; opening it pauses the game */
+/* Pause window (all devices): the ceiling and floor of the area around the logo and the menu; opening it pauses the game */
 .options-backdrop, .options-panel { display: none; }
-body.options-open .options-backdrop { display: block; position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.55); }
+body.options-open .options-backdrop { display: block; position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.65); }
 body.options-open .options-panel {
-  display: flex; flex-direction: column; align-items: stretch; gap: 7px;
-  position: fixed; z-index: 50; top: 50%; left: 50%; max-height: calc(100dvh - 16px - var(--safe-t, 0px) - var(--safe-b, 0px));
-  width: min(80vw, 460px); transform: translate(-50%, -50%); overflow-y: auto; touch-action: pan-y; padding: 10px; background: #000;
-  border: 2px solid var(--zx-cyan-dim); box-shadow: 4px 4px 0 rgba(0, 0, 0, .85);
+  display: flex; flex-direction: column; align-items: stretch;
+  position: fixed; z-index: 50; top: 50%; left: 50%; width: 262px; transform: translate(-50%, -50%);
+  max-height: calc(100dvh - 16px - var(--safe-t, 0px) - var(--safe-b, 0px)); overflow-y: auto; touch-action: pan-y;
+  background: #000; border: 3px solid var(--frame); box-shadow: 0 0 0 3px #000, 6px 6px 0 3px #000;
 }
 body.options-open #map { display: none; }
-.panel-brand { padding: 4px 6px; background: #0000d7; border: 1px solid var(--zx-cyan); justify-content: center; gap: 10px; }
-body.options-open .brand-paused { display: inline; font-size: .625rem; color: var(--zx-yellow); }
-/* two toggles per row; EXIT TO MENU gets a row (and a colour) of its own */
-.toolbar { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.panel-head { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 0 10px; }
+.panel-paused { --gk: 1.5; color: #fff; }
+/* two toggles per row; EXIT TO MENU gets a row of its own */
+.toolbar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 0 12px; }
 .toolbar:has(#btn-full[hidden]) #btn-map { grid-column: 1 / -1; }
 #btn-menu { grid-column: 1 / -1; order: 9; }
-/* The menu items are plain coloured text rows like the title menu: cyan = off, yellow = on, and a pressed row is inverted
-   (ink and paper swapped), which is how the Spectrum shows a selection. */
-.options-panel .tool-btn, .options-close { --ink: #00ffff; padding: 0; background: #000; border: 2px solid #2c2c2c; border-radius: 0; font: inherit; cursor: pointer; }
-.options-panel .tool-btn.active { --ink: #ffff00; border-color: #2c2c2c; }
-#btn-menu { --ink: #ffffff; }
-.options-close { --ink: #00ff00; display: block; margin-top: 4px; }
-.options-panel .tool-key-face, .options-panel .close-key-face {
-  display: flex; align-items: center; justify-content: center; padding: 9px 6px; border: 0; border-radius: 0; background: transparent; box-shadow: none;
-  text-shadow: none; color: var(--ink); font-size: .75rem; white-space: nowrap; pointer-events: none;
+/* The menu items are coloured like the title menu: cyan = off, yellow = on, and a pressed row is inverted (ink and paper
+   swapped), which is how the Spectrum shows a selection. */
+.tool-btn, .options-close {
+  --ink: #00ffff; --gk: 1.25; display: flex; align-items: center; justify-content: center; flex: none; height: 30px; padding: 0;
+  background: #000; color: var(--ink); border: 2px solid color-mix(in srgb, var(--ink) 45%, #000); font: inherit; cursor: pointer;
 }
-.options-panel .tool-btn .btn-label { color: inherit; }
-.options-panel .tool-icon, .options-panel .close-key-face svg { display: none; }
-.options-panel .tool-btn:active .tool-key-face, .options-close:active .close-key-face { background: var(--ink); color: #000; transform: none; }
-.options-panel .tool-btn:hover .tool-key-face { background: transparent; } /* no sticky hover after a tap */
-@media (hover: hover) and (pointer: fine) { .options-panel .tool-btn:hover .tool-key-face, .options-close:hover .close-key-face { background: var(--ink); color: #000; } }
-#btn-menu.armed .tool-key-face { color: #ffff00; }
+.btn-label { pointer-events: none; }
+.tool-btn.active { --ink: #ffff00; }
+#btn-menu { --ink: #ffffff; }
+#btn-menu.armed { --ink: #ffff00; }
+.options-close { --ink: #00ff00; }
+.options-close { margin: 6px 12px 10px; }
+.tool-btn:active, .options-close:active { background: var(--ink); color: #000; }
+@media (hover: hover) and (pointer: fine) { .tool-btn:hover, .options-close:hover { background: var(--ink); color: #000; } }
+/* The buttons carry both the game's lettering (pause window) and plain text with an icon (desktop toolbar) */
+.plain, .tool-icon { display: none; }
+.icon-sound-off { display: none; }
+.tool-btn.muted .icon-sound-waves { display: none; }
+.tool-btn.muted .icon-sound-off { display: block; }
+.icon-crt-lines { opacity: .35; }
+.tool-btn.active .icon-crt-lines { opacity: 1; }
+.icon-pause-play { display: none; }
+.tool-btn.active .icon-pause-bars { display: none; }
+.tool-btn.active .icon-pause-play { display: block; }
+
+/* ASSIST MODE: on desktop a panel dropping down from its key (touch devices have it in the title menu instead) */
+.assist-wrap { display: none; }
+@media not all and (pointer: coarse) {
+  .assist-wrap { display: block; position: relative; order: 0; }
+  body.play-phase .assist-wrap, #assist-panel { display: none; }
+  body.assist-open #assist-panel {
+    display: flex; flex-direction: column; align-items: stretch; gap: 8px; position: absolute; z-index: 70; top: calc(100% + 13px); left: 50%;
+    transform: translateX(-50%); width: 280px; padding: 14px; background: #000; border: 3px solid #fff; box-shadow: 0 0 0 3px #000, 6px 6px 0 3px #000;
+  }
+  #assist-heading { margin-bottom: 4px; font-size: .75rem; color: var(--zx-yellow); }
+  .top-bar #assist-panel .tool-btn { justify-content: flex-start; gap: 7px; }
+  .top-bar #assist-panel .tool-btn .plain { display: inline; }
+}
+
+/* Desktop: the buttons are in the top bar; there is no MENU key and no pause window */
+@media not all and (pointer: coarse) {
+  .options-btn, .options-panel, .options-backdrop { display: none !important; }
+  .top-bar .toolbar { display: flex; flex-wrap: wrap; gap: 7px; margin-left: auto; padding: 0; }
+  .top-bar .tool-btn { --step: 2px; --edge: #777; gap: 7px; height: 32px; padding: 0 9px; font-size: .625rem; }
+  .top-bar .tool-btn:hover { --edge: var(--ink); }
+  .top-bar .tool-icon { display: block; width: 13px; height: 13px; flex: none; pointer-events: none; }
+  .top-bar .tool-btn .gt { display: none; }
+  .top-bar .tool-btn .plain { display: inline; }
+  .top-bar #btn-menu { order: 0; } /* the pause window moves it to its own row; here it keeps its place at the end */
+  body:not(.play-phase) .top-bar :is(#btn-pause, #btn-map, #btn-menu) { display: none; }
+}
+/* the buttons stay on one row, so the picture does not change size when a game starts: first the subtitle goes, then the labels */
+@media not all and (pointer: coarse) {
+  @media (max-width: 1439px) { .brand-sub { display: none; } }
+  @media (max-width: 959px) { .top-bar .tool-btn { min-width: 38px; gap: 0; } .top-bar .tool-btn .plain { display: none; } }
+}
 
 @media (pointer: coarse) {
   :root {
@@ -245,14 +276,13 @@ body.options-open .brand-paused { display: inline; font-size: .625rem; color: va
   .top-bar { display: contents; }
   .top-bar .brand { display: none; }
   .options-btn {
-    position: fixed; top: calc(8px + var(--safe-t)); right: calc(8px + var(--safe-r)); z-index: 20; width: 54px; height: 42px; padding: 3px;
-    border-radius: 0; background: #000; border-color: #d7d7d7; box-shadow: none;
+    position: fixed; top: calc(8px + var(--safe-t)); right: calc(8px + var(--safe-r)); z-index: 20; width: 56px; height: 42px;
+    touch-action: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none;
   }
-  .options-btn { opacity: 1; border-color: #000; touch-action: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
-  .options-btn.pressed { border-color: var(--zx-cyan); }
-  .zx-key-face { flex-direction: column; justify-content: center; gap: 3px; width: 100%; height: 100%; padding: 0; background: #000; border: 0; box-shadow: none; }
-  .options-btn:active .zx-key-face { transform: none; }
-  .opt-key-label { font-size: .5rem; }
+  /* its frame sits back like the other controls at rest, the label stays bright */
+  .zx-key-face, .options-btn:hover .zx-key-face { --edge: color-mix(in srgb, var(--frame) 65%, #000); } /* (hover: no sticky hover after a tap) */
+  .options-btn.pressed .zx-key-face { --edge: var(--hot); }
+  .zx-key-face { flex-direction: column; gap: 3px; }
 
   /* The picture fills the safe viewport at 4:3; the 32px border of the 320x256 canvas is cropped away. */
   #stage {
@@ -283,15 +313,15 @@ body.options-open .brand-paused { display: inline; font-size: .625rem; color: va
   #map { z-index: 30; }
 }
 
-/* CRT on the map window and the menu panel: scanlines and the picture's filter (on a phone the full-screen layer below already draws the lines) */
+/* CRT on the map window: the picture's filter, its scanlines and its darkened edges (on the map itself, not on the head with
+   the keys). On a phone the full-screen layer below already draws the scanlines. */
+body.crt-on #map { filter: contrast(1.08) saturate(1.2) brightness(1.12) blur(.35px); }
+body.crt-on #map-head { filter: blur(.6px); } /* its vector title, icons and frames: as soft as the enlarged pixels of the picture */
+body.crt-on #map-scroll::after, body.crt-on #map::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+body.crt-on #map-scroll::after { background: radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%); }
 @media (pointer: fine) {
-  body.crt-on #map, body.crt-on .options-panel { filter: contrast(1.08) saturate(1.2) brightness(1.12) blur(.35px); }
-  body.crt-on #map::after, body.crt-on .options-panel::after {
-    content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(rgba(0,0,0,0) 50%, rgba(0,0,0,.28) 50%) 0 0 / 100% calc(var(--crt-row, 2) * 1px);
-  }
+  body.crt-on #map::after { background: linear-gradient(rgba(0,0,0,0) 50%, rgba(0,0,0,.28) 50%) 0 0 / 100% calc(var(--crt-row, 2) * 1px); }
 }
-@media (pointer: coarse) { body.crt-on #map { filter: contrast(1.08) saturate(1.2) brightness(1.12) blur(.35px); } }
 
 /* CRT on a phone: the scanlines run over everything (controls and menu too), the vignette stays on the picture */
 .crt-ui { display: none; }
@@ -309,10 +339,13 @@ body.options-open .brand-paused { display: inline; font-size: .625rem; color: va
   .rotate-overlay { display: flex; position: fixed; inset: 0; z-index: 90; align-items: center; justify-content: center; padding: 24px; background: #000; }
   .rotate-card {
     display: flex; flex-direction: column; align-items: center; gap: 14px; max-width: 280px; padding: 20px 18px; background: #000;
-    border: 2px solid var(--zx-cyan); box-shadow: inset 0 0 0 2px #000; text-align: center;
+    border: 2px solid #fff; box-shadow: inset 0 0 0 2px #000; text-align: center;
   }
   .rotate-icon-svg { width: 60px; height: 40px; image-rendering: pixelated; }
   .rotate-title { margin: 0; color: var(--zx-yellow); font-size: .75rem; line-height: 1.4; }
-  .rotate-sub { margin: 0; color: var(--zx-white-dim); font-size: .5625rem; line-height: 1.6; }
-  .rotate-btn .tool-key-face { justify-content: center; padding: 10px 14px 12px; background: #0000c8; border-top-color: var(--zx-cyan); box-shadow: inset 0 -3px 0 #000068; }
+  .rotate-sub { margin: 0; color: #fff; font-size: .5625rem; line-height: 1.6; }
+  /* the title menu's colours: yellow title, white text, a cyan choice that is inverted when pressed */
+  .rotate-btn { padding: 10px 14px; line-height: 1; background: #000; color: var(--zx-cyan); border: 2px solid var(--zx-cyan); font: inherit; font-size: .625rem; cursor: pointer; }
+  .rotate-btn:active { background: var(--zx-cyan); color: #000; }
+  .rotate-btn .tool-key-face { pointer-events: none; }
 }

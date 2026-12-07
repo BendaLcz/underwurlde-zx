@@ -5,17 +5,24 @@ import { codesOf, printCentred } from "./game/centred.ts";
 
 /** What the shell offers the touch menu (everything else it does itself). */
 export interface TitleMenuHooks {
+  /** keyboard and mouse: the settings are in the page's toolbar, so the screen only asks to start */
+  desktop(): boolean;
   standalone(): boolean;
   soundOn(): boolean;
   toggleSound(): void;
   crtOn(): boolean;
   toggleCrt(): void;
+  assist(key: AssistKey): boolean;
+  toggleAssist(key: AssistKey): void;
   canFullscreen(): boolean;
   fullscreenOn(): boolean;
   toggleFullscreen(): void;
   quit(): void;
   unlock(): void;
 }
+
+type AssistKey = "lives" | "gems" | "noEnemies";
+const ASSIST_ITEMS: [AssistKey, string][] = [["lives", "INFINITE LIVES"], ["gems", "INFINITE GEMS"], ["noEnemies", "NO ENEMIES"]];
 
 interface Item {
   y: number;
@@ -44,11 +51,27 @@ function printLogo(m: Memory, y: number): void {
  * Spectrum screen itself and operated by tapping, instead of the original's keys 1-4 and 0.
  */
 export function createTitleMenu(game: Game, hooks: TitleMenuHooks) {
-  let sub: "main" | "options" = "main";
+  let sub: "main" | "options" | "assist" = "main";
   /** keyboard selection (-1: none yet) */
   let selected = -1;
 
+  const start = (): void => {
+    hooks.unlock();
+    game.startFromMenu();
+  };
+
   const items = (): Item[] => {
+    if (hooks.desktop()) return [{ y: 0x68, attr: 0x46, text: "PRESS SPACE TO START", action: start }];
+    if (sub === "assist") {
+      const list: Item[] = ASSIST_ITEMS.map(([key, name], i) => ({
+        y: 0x48 + i * 0x20,
+        attr: hooks.assist(key) ? 0x46 : 0x45,
+        text: name + (hooks.assist(key) ? " ON" : " OFF"),
+        action: () => hooks.toggleAssist(key),
+      }));
+      list.push({ y: 0xa8, attr: 0x47, text: "BACK", action: () => { sub = "options"; } });
+      return list;
+    }
     if (sub === "options") {
       const list: Item[] = [
         { y: 0x40, attr: hooks.soundOn() ? 0x46 : 0x45, text: hooks.soundOn() ? "SOUND ON" : "SOUND OFF", action: hooks.toggleSound },
@@ -57,11 +80,15 @@ export function createTitleMenu(game: Game, hooks: TitleMenuHooks) {
       if (!hooks.standalone() && hooks.canFullscreen()) {
         list.push({ y: 0x80, attr: hooks.fullscreenOn() ? 0x46 : 0x45, text: hooks.fullscreenOn() ? "FULLSCREEN ON" : "FULLSCREEN OFF", action: hooks.toggleFullscreen });
       }
-      list.push({ y: list.length === 3 ? 0xa0 : 0x90, attr: 0x47, text: "BACK", action: () => { sub = "main"; } });
+      const assisted = ASSIST_ITEMS.some(([key]) => hooks.assist(key));
+      list.push({ y: 0, attr: assisted ? 0x46 : 0x45, text: "ASSIST MODE", action: () => { sub = "assist"; } });
+      list.push({ y: 0, attr: 0x47, text: "BACK", action: () => { sub = "main"; } });
+      // evenly spaced, with or without the fullscreen row
+      list.forEach((it, i) => { it.y = (list.length === 5 ? 0x30 : 0x40) + i * 0x20; });
       return list;
     }
     const list: Item[] = [
-      { y: 0x58, attr: 0x46, text: "START GAME", action: () => { hooks.unlock(); game.startFromMenu(); } },
+      { y: 0x58, attr: 0x46, text: "START GAME", action: start },
       { y: 0x78, attr: 0x45, text: "OPTIONS", action: () => { sub = "options"; } },
     ];
     if (hooks.standalone()) list.push({ y: 0x98, attr: 0x47, text: "QUIT", action: hooks.quit });
@@ -75,16 +102,22 @@ export function createTitleMenu(game: Game, hooks: TitleMenuHooks) {
     if (sub !== before) selected = selected < 0 ? -1 : 0;
   };
 
+  /** 50 Hz frames the screen has been drawn: the desktop prompt blinks, half a second on, half a second off */
+  let frames = 0;
+
   game.titleOverride = (m: Memory): void => {
+    const hidden = hooks.desktop() && frames++ % 50 >= 25;
     m.b.fill(0, 0x4000, 0x5800);
     m.b.fill(0x47, 0x5800, 0x5b00);
-    if (sub === "main") printLogo(m, 0x18);
+    const main = sub === "main" || hooks.desktop();
+    if (main) printLogo(m, 0x18);
+    if (sub === "assist") printCentred(m, 0x20, 0x47, codesOf("ASSIST MODE"));
     items().forEach((it, i) => {
       // the keyboard selection blinks, as the highlighted option did in the original (the FLASH attribute bit)
       const attr = i === selected ? it.attr | 0x80 : it.attr;
-      printCentred(m, it.y, attr, codesOf(it.text));
+      if (!hidden) printCentred(m, it.y, attr, codesOf(it.text));
     });
-    if (sub !== "main") return;
+    if (!main) return;
     // the original's copyright line (terminated by a character with bit 7 set)
     const line: number[] = [];
     for (let p = 0x9175; ; p++) {
@@ -111,6 +144,11 @@ export function createTitleMenu(game: Game, hooks: TitleMenuHooks) {
     },
     /** Keyboard control; true when the key was used. */
     key(k: string): boolean {
+      if (hooks.desktop()) {
+        if (k !== " " && k !== "Enter" && k !== "0") return false;
+        start();
+        return true;
+      }
       const n = items().length;
       switch (k) {
         case "ArrowDown":
@@ -129,8 +167,8 @@ export function createTitleMenu(game: Game, hooks: TitleMenuHooks) {
         case "A":
         case "d":
         case "D":
-          // in OPTIONS the side arrows flip the highlighted setting (BACK, the last entry, is left alone)
-          if (sub !== "options") return false;
+          // in OPTIONS and ASSIST MODE the side arrows flip the highlighted setting (BACK, the last entry, is left alone)
+          if (sub === "main") return false;
           if (selected < 0) selected = 0;
           if (selected < n - 1) run(selected);
           return true;
@@ -143,8 +181,8 @@ export function createTitleMenu(game: Game, hooks: TitleMenuHooks) {
           run(selected);
           return true;
         case "Escape":
-          if (sub === "options") {
-            sub = "main";
+          if (sub !== "main") {
+            sub = sub === "assist" ? "options" : "main";
             selected = 0;
             return true;
           }
