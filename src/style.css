@@ -17,13 +17,14 @@
   /* a pixel frame with notched corners: --step is the size of one step (and the frame's thickness) */
   --step: 3px;
 }
-/* The two looks of the shell: the castle (and the title) is red and magenta, the caves yellow and white */
+/* The two looks of the shell: the castle (and the title) is red, the caves yellow. The colour says where you are; what is in
+   use is told by brightness alone, and the content of the controls is white in both. */
 body {
-  --frame: #d70000; --frame-dim: #610000; --hot: #b800b8; --glow: #ffffff; --held: #d70000; --dead: #550000; --latch: #4a0000;
+  --frame: #d70000; --frame-dim: #610000; --latch: #4a0000;
   --ceiling: var(--castle-ceiling); --floor: var(--castle-floor);
 }
 body.cave {
-  --frame: #d7d700; --frame-dim: #616100; --hot: #ffffff; --glow: #ffff00; --held: #8a8a00; --dead: #555500; --latch: #6e6e00;
+  --frame: #d7d700; --frame-dim: #616100; --latch: #4a4a00;
   --ceiling: var(--cave-ceiling); --floor: var(--cave-floor);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -105,7 +106,9 @@ html, body {
 #map-title { --gk: 1.5; margin: 0 auto 0 4px; color: var(--zx-yellow); }
 @media not all and (pointer: coarse) { #map-title { --gk: 2; } }
 #map-head button { display: flex; align-items: center; justify-content: center; height: 30px; min-width: 36px; padding: 0; color: #fff; cursor: pointer; }
-#map-head button:active { --edge: var(--hot); color: var(--glow); }
+#map-head button { --edge: color-mix(in srgb, var(--frame) 65%, #000); }
+#map-head button:active { --edge: var(--frame); }
+@media (hover: hover) and (pointer: fine) { #map-head button:hover { --edge: var(--frame); } }
 #map-scroll { flex: 1; min-height: 0; position: relative; overflow: hidden; border: 2px solid var(--frame-dim); background: #000; }
 #map-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 .map-icon { width: 14px; height: 14px; display: block; }
@@ -131,17 +134,16 @@ html, body {
 }
 .joystick::before { content: ""; position: absolute; inset: -18%; }
 .joystick::after { content: ""; position: absolute; inset: 0; background-color: transparent; pointer-events: none; }
-.joystick.stick-active::after { --edge: var(--hot); }
 .joystick-gate { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.gate-arrow { fill: var(--frame); }
-.joystick.stick-active .gate-arrow { fill: var(--held); }
-.joystick.no-up .gate-up, .joystick.no-up .gate-down { fill: var(--dead); }
-.joystick.dir-up .gate-up, .joystick.dir-down .gate-down, .joystick.dir-left .gate-left, .joystick.dir-right .gate-right { fill: var(--glow); }
+.gate-arrow { fill: #fff; }
+.joystick.stick-active .gate-arrow { fill: #8c8c8c; } /* as dim as at rest, so the pushed one stands out */
+.joystick.no-up .gate-up, .joystick.no-up .gate-down { fill: #444; }
+.joystick.dir-up .gate-up, .joystick.dir-down .gate-down, .joystick.dir-left .gate-left, .joystick.dir-right .gate-right { fill: #fff; }
 .joystick-knob {
   position: absolute; left: 50%; top: 50%; width: 34%; height: 34%; margin: -17% 0 0 -17%;
   background: #d7d7d7; border: 3px solid #fff; pointer-events: none; will-change: transform;
 }
-.joystick.stick-active .joystick-knob { background: var(--glow); border-color: var(--glow); }
+.joystick.stick-active .joystick-knob { background: #fff; }
 
 .key-cluster { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
 .small-keys { display: flex; gap: 8px; }
@@ -160,11 +162,8 @@ html, body {
 /* idle controls sit back so the picture stays the star; they light up while used (auto fire stays lit as a state) */
 .joystick, .touch-key, .fire-btn { opacity: .65; }
 .joystick.stick-active, .touch-key.on, .fire-key.latched, .jump-btn.on { opacity: 1; }
-.touch-key.on .touch-key-face, .jump-btn.on .fire-cap { --edge: var(--hot); }
-.touch-key.on .key-label, .jump-btn.on .key-label, .jump-btn.letgo-mode .key-label, .fire-key.latched .key-label { color: var(--glow); }
-.touch-key.on path, .jump-btn.on path, .jump-btn.letgo-mode path, .fire-key.latched path { fill: var(--glow); }
 /* auto fire on: filled */
-.fire-key.latched .touch-key-face { --edge: var(--frame); background-color: var(--latch); }
+.fire-key.latched .touch-key-face { background-color: var(--latch); }
 .jump-btn .icon-letgo { display: none; }
 .jump-btn.letgo-mode .icon-jump { display: none; }
 .jump-btn.letgo-mode .icon-letgo { display: block; }
@@ -177,7 +176,6 @@ body.options-open .options-btn, body.map-open .options-btn { visibility: hidden;
   display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 100%;
   pointer-events: none;
 }
-.options-btn:hover .zx-key-face, .options-btn:active .zx-key-face, .options-btn.pressed .zx-key-face { --edge: var(--hot); }
 .opt-bars-svg { width: 14px; height: 11px; }
 
 /* Pause window (all devices): the ceiling and floor of the area around the logo and the menu; opening it pauses the game */
@@ -187,7 +185,7 @@ body.options-open .options-panel {
   display: flex; flex-direction: column; align-items: stretch;
   position: fixed; z-index: 50; top: 50%; left: 50%; width: 262px; transform: translate(-50%, -50%);
   max-height: calc(100dvh - 16px - var(--safe-t, 0px) - var(--safe-b, 0px)); overflow-y: auto; touch-action: pan-y;
-  background: #000; border: 3px solid var(--frame); box-shadow: 0 0 0 3px #000, 6px 6px 0 3px #000;
+  background: #000; border: 3px solid var(--frame); box-shadow: 0 0 0 2px #000, 3px 3px 0 2px #000;
 }
 body.options-open #map { display: none; }
 .panel-head { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 0 10px; }
@@ -196,8 +194,8 @@ body.options-open #map { display: none; }
 .toolbar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 0 12px; }
 .toolbar:has(#btn-full[hidden]) #btn-map { grid-column: 1 / -1; }
 #btn-menu { grid-column: 1 / -1; order: 9; }
-/* The menu items are coloured like the title menu: cyan = off, yellow = on, and a pressed row is inverted (ink and paper
-   swapped), which is how the Spectrum shows a selection. */
+/* The menu items are coloured like the title menu: cyan = off, yellow = on; under a mouse a row is inverted
+   (ink and paper swapped), which is how the Spectrum shows a selection. */
 .tool-btn, .options-close {
   --ink: #00ffff; --gk: 1.25; display: flex; align-items: center; justify-content: center; flex: none; height: 30px; padding: 0;
   background: #000; color: var(--ink); border: 2px solid color-mix(in srgb, var(--ink) 45%, #000); font: inherit; cursor: pointer;
@@ -208,7 +206,6 @@ body.options-open #map { display: none; }
 #btn-menu.armed { --ink: #ffff00; }
 .options-close { --ink: #00ff00; }
 .options-close { margin: 6px 12px 10px; }
-.tool-btn:active, .options-close:active { background: var(--ink); color: #000; }
 @media (hover: hover) and (pointer: fine) { .tool-btn:hover, .options-close:hover { background: var(--ink); color: #000; } }
 /* The buttons carry both the game's lettering (pause window) and plain text with an icon (desktop toolbar) */
 .plain, .tool-icon { display: none; }
@@ -281,7 +278,7 @@ body.options-open #map { display: none; }
   }
   /* its frame sits back like the other controls at rest, the label stays bright */
   .zx-key-face, .options-btn:hover .zx-key-face { --edge: color-mix(in srgb, var(--frame) 65%, #000); } /* (hover: no sticky hover after a tap) */
-  .options-btn.pressed .zx-key-face { --edge: var(--hot); }
+  .options-btn.pressed .zx-key-face { --edge: var(--frame); }
   .zx-key-face { flex-direction: column; gap: 3px; }
 
   /* The picture fills the safe viewport at 4:3; the 32px border of the 320x256 canvas is cropped away. */

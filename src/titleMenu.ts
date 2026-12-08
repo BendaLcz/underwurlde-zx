@@ -64,12 +64,12 @@ export function createTitleMenu(game: Game, hooks: TitleMenuHooks) {
     if (hooks.desktop()) return [{ y: 0x68, attr: 0x46, text: "PRESS SPACE TO START", action: start }];
     if (sub === "assist") {
       const list: Item[] = ASSIST_ITEMS.map(([key, name], i) => ({
-        y: 0x48 + i * 0x20,
+        y: 0x44 + i * 26,
         attr: hooks.assist(key) ? 0x46 : 0x45,
         text: name + (hooks.assist(key) ? " ON" : " OFF"),
         action: () => hooks.toggleAssist(key),
       }));
-      list.push({ y: 0xa8, attr: 0x47, text: "BACK", action: () => { sub = "options"; } });
+      list.push({ y: 0x92, attr: 0x47, text: "BACK", action: () => { sub = "options"; } });
       return list;
     }
     if (sub === "options") {
@@ -83,15 +83,15 @@ export function createTitleMenu(game: Game, hooks: TitleMenuHooks) {
       const assisted = ASSIST_ITEMS.some(([key]) => hooks.assist(key));
       list.push({ y: 0, attr: assisted ? 0x46 : 0x45, text: "ASSIST MODE", action: () => { sub = "assist"; } });
       list.push({ y: 0, attr: 0x47, text: "BACK", action: () => { sub = "main"; } });
-      // evenly spaced, with or without the fullscreen row
-      list.forEach((it, i) => { it.y = (list.length === 5 ? 0x30 : 0x40) + i * 0x20; });
+      // evenly spaced and about centred, with or without the fullscreen row
+      list.forEach((it, i) => { it.y = (list.length === 5 ? 0x24 : 0x32) + i * 26; });
       return list;
     }
     const list: Item[] = [
       { y: 0x58, attr: 0x46, text: "START GAME", action: start },
-      { y: 0x78, attr: 0x45, text: "OPTIONS", action: () => { sub = "options"; } },
+      { y: 0x72, attr: 0x45, text: "OPTIONS", action: () => { sub = "options"; } },
     ];
-    if (hooks.standalone()) list.push({ y: 0x98, attr: 0x47, text: "QUIT", action: hooks.quit });
+    if (hooks.standalone()) list.push({ y: 0x8c, attr: 0x47, text: "QUIT", action: hooks.quit });
     return list;
   };
 
@@ -111,7 +111,7 @@ export function createTitleMenu(game: Game, hooks: TitleMenuHooks) {
     m.b.fill(0x47, 0x5800, 0x5b00);
     const main = sub === "main" || hooks.desktop();
     if (main) printLogo(m, 0x18);
-    if (sub === "assist") printCentred(m, 0x20, 0x47, codesOf("ASSIST MODE"));
+    if (sub === "assist") printCentred(m, 0x24, 0x47, codesOf("ASSIST MODE"));
     items().forEach((it, i) => {
       // the keyboard selection blinks, as the highlighted option did in the original (the FLASH attribute bit)
       const attr = i === selected ? it.attr | 0x80 : it.attr;

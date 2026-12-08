@@ -26,7 +26,10 @@ export function printCentred(m: Memory, y: number, attr: number, codes: number[]
       m.b[pixelAddr(y + r, x & ~7)] |= 0x80 >> (x & 7);
     }
   }
-  for (let cx = (left + min) >> 3; cx <= (left + max) >> 3; cx++) m.b[attrAddr(y, cx * 8)] = attr;
+  for (let cx = (left + min) >> 3; cx <= (left + max) >> 3; cx++) {
+    // off the character grid the text reaches into a second row of cells
+    m.b[attrAddr(y, cx * 8)] = m.b[attrAddr(y + 7, cx * 8)] = attr;
+  }
 }
 export const codesOf = (text: string): number[] => Array.from(text, (c) => c.charCodeAt(0));
 
