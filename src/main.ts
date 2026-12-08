@@ -231,7 +231,7 @@ window.addEventListener("blur", () => {
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
     clearTouch();
-    if (coarse.matches) setOptionsOpen(true);
+    if (coarse.matches && game.phase === "play") setOptionsOpen(true);
   }
 });
 pauseBtn.addEventListener("click", () => setPaused(!paused));
